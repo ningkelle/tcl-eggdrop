@@ -1,7 +1,7 @@
 ## Kurs TCL (API ningkelle.id) — .kurs <mata-uang> [mata-uang-target] [jumlah]
 ## Sumber data: https://ningkelle.id/tools/api.php?action=kurs (XE.com via API sendiri)
 ## Format jumlah ala Indonesia: titik = ribuan (65.000 = 65000), koma = desimal (65.000,28 = 65000.28)
-## Butuh: package json, package http, proc commify (misal dari mini.tcl)
+## Butuh: package json, package http, proc commify (misal dari serbaserbiserbu.tcl)
 ## Contoh: .kurs usd | .kurs usd 65.000 | .kurs usd idr 5 | .kurs usd 65.000,28
 bind pub - .kurs pub:apikurs
 proc pub:apikurs {n u h c t} {
