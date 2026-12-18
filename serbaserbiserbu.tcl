@@ -18,7 +18,7 @@ set useragent "IRCCloud/4.37 (iPhone; en-ID; iOS 18.6.2)"
 http::config -proxyhost "" -useragent $useragent
 proc formattedTXT {text} {regsub -all {\003([0-9]{1,2}(,[0-9]{1,2})?)?} $text "" text; regsub -all {[\002\037\026\035\017]} $text "" text; return $text}
 proc commify {n {s ,} {g 3}} {regsub -all \\d(?=(\\d{$g})+([regexp -inline {\.\d*$} $n]$)) $n \\0$s}
-proc noquote {t} {regsub -all {\."} $t {} t ; regsub -all {"}   $t {} t ; return $t}
+proc noquote {t} {regsub -all {\.?"} $t {} t; return $t}
 proc nokurung {t} {regsub -all {[{}]} $t {} t; return $t}
 proc antiflood {} {
  global floodprotect
