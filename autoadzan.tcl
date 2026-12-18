@@ -4,7 +4,7 @@
 ## Minta apikey gratis: https://ningkelle.id/contact/
 set apikey "nk_xxxxxxxx"
 setudef flag autoadzan
-##### Auto Jadwal Adzan (fixed 2026-10-22: anti-freeze)
+##### Auto Jadwal Adzan
 bind cron - "* * * * *" autoadzan
 
 proc autoadzan {args} {
@@ -20,9 +20,7 @@ proc autoadzan {args} {
   if {[catch {dict get $data $shalat} val]} {set val ""}
   set $shalat $val
  }
- # Hari penting saja (dari api.php field hijri.event; kosong kalau bukan hari istimewa).
- # Tanggal Hijriah TIDAK ditampilkan (7 Des 2026, user: kepanjangan).
- # Ada hari penting: " - Isra' Mi'raj" (strip merah). Tidak ada: "" (strip ikut hilang).
+ # hari penting Hijriah, kosong kalau bukan hari istimewa
  set hariTxt ""
  if {![catch {dict get $adzanjson data hijri} hijri]} {
   if {[catch {dict get $hijri event} hev]} {set hev ""}
@@ -39,5 +37,5 @@ proc autoadzan {args} {
   }
  }
 }
-putlog "+++ AutoAdzan TCL Loaded (anti-freeze)..."
+putlog "+++ AutoAdzan TCL Loaded..."
 
