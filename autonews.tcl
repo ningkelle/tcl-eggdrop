@@ -32,51 +32,6 @@ proc totabuan {1 2 3 4 5} {
  foreach c [channels] {if {[channel get $c autonews] == 1} {putquick "privmsg $c :\002\00304totabuan.co\003\002 ($update) \0034-\003 $title \0034-\003 $link"}}
 }
 putlog "+++ totabuan.co TCL Loaded..."
-## seleb.tempo
-bind cron - "* * * * *" selebtempo
-proc selebtempo {1 2 3 4 5} {
- set lastseleb [exec cat news.tempo.seleb]
- catch {exec curl -X GET https://api-berita-indonesia.vercel.app/tempo/seleb/ 2>/dev/null} seleb;
- set selebjson [json::json2dict $seleb]; if {![dict exists $selebjson success]} {return}
- set post [dict get $selebjson data posts]; if {![dict exists [lindex $post 0] link]} {return}
- foreach var {link title pubDate} {set $var [dict get [lindex $post 0] $var]};
- if {$pubDate == $lastseleb} {return} else {exec echo $pubDate > news.tempo.seleb}
- set link [tinyurl $link]
- set update [clock scan $pubDate -format {%Y-%m-%dT%H:%M:%S.000Z} -timezone :UTC];
- set newsupdate [clock format $update -format {%d-%m-%y %H:%M %Z} -timezone :Asia/Jakarta];
- foreach c [channels] {if {[channel get $c autonews] == 1} {putnow "privmsg $c :\002seleb.\0034tempo.co\003\002 \($newsupdate\) \0034-\003 $title \0034-\003 $link"}}
-}
-putlog "+++ SELEB.tempo.co TCL Loaded..."
-## bola.tempo
-bind cron - "* * * * *" newssport
-proc newssport {1 2 3 4 5} {
- set lastsport [exec cat news.tempo.sport]
- catch {exec curl -X GET https://api-berita-indonesia.vercel.app/tempo/bola/ 2>/dev/null} sport;
- set sportjson [json::json2dict $sport]; if {![dict exists $sportjson success]} {return}
- set post [dict get $sportjson data posts]; if {![dict exists [lindex $post 0] link]} {return}
- foreach var {link title pubDate} {set $var [dict get [lindex $post 0] $var]};
- if {$pubDate == $lastsport} {return} else {exec echo $pubDate > news.tempo.sport}
- set link [tinyurl $link]
- set update [clock scan $pubDate -format {%Y-%m-%dT%H:%M:%S.000Z} -timezone :UTC];
- set newsupdate [clock format $update -format {%d-%m-%y %H:%M %Z} -timezone :Asia/Jakarta];
- foreach c [channels] {if {[channel get $c autonews] == 1} {putnow "privmsg $c :\002bola.\0034tempo.co\003\002 \($newsupdate\) \0034-\003 $title \0034-\003 $link"}}
-}
-putlog "+++ BOLA.tempo.co TCL Loaded..."
-## metro.tempo
-bind cron - "* * * * *" metrotempo
-proc metrotempo {1 2 3 4 5} {
- set lastmetro [exec cat news.tempo.metro]
- catch {exec curl -X GET https://api-berita-indonesia.vercel.app/tempo/metro/ 2>/dev/null} metro;
- set metrojson [json::json2dict $metro]; if {![dict exists $metrojson success]} {return}
- set post [dict get $metrojson data posts]; if {![dict exists [lindex $post 0] link]} {return}
- foreach var {link title pubDate} {set $var [dict get [lindex $post 0] $var]};
- if {$pubDate == $lastmetro} {return} else {exec echo $pubDate > news.tempo.metro}
- set link [tinyurl $link]
- set update [clock scan $pubDate -format {%Y-%m-%dT%H:%M:%S.000Z} -timezone :UTC];
- set newsupdate [clock format $update -format {%d-%m-%y %H:%M %Z} -timezone :Asia/Jakarta];
- foreach c [channels] {if {[channel get $c autonews] == 1} {putnow "privmsg $c :\002metro.\0034tempo.co\003\002 \($newsupdate\) \0034-\003 $title \0034-\003 $link"}}
-}
-putlog "+++ metro.tempo.co TCL Loaded..."
 ## GSMArena
 bind cron - "* * * * *" gsmarenanews
 proc gsmarenanews {1 2 3 4 5} {
