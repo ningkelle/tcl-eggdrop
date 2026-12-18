@@ -1,7 +1,7 @@
 bind pub - .cekresi pub:cekresi
 set apicekresi "1234567890ABCDEFGHIJKLMNOPQRSTUVWQYZ" ; # https://api.binderbyte.com
 proc pub:cekresi {n u h c t} {
- if {[antiflood]} {return}
+ if {[antiflood]} {putquick "notice $n :pelan pelan pak sopir!"; return}
  set t [formattedTXT $t]; set kurir [string tolower [lindex $t 0]]; set noresi [lindex $t 1]
  if {$t == ""} {
   putquick "privmsg $c :.cekresi <code.kurir> <no.resi> \0034»\003 status pengiriman";
