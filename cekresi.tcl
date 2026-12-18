@@ -28,7 +28,7 @@ proc pub:kurir {n c t} {
  foreach output [split $result "\n"] {putnow "privmsg $c :$output"}
 }
 proc tarif:lokasi {nama} {
- # cari id lokasi, cache bareng web di folder cekresi
+ # cari id lokasi, hasilnya di-cache biar hemat kuota
  set cachefile "scripts/cache-lokasi.json"
  set cache {}
  if {[file exists $cachefile]} {
