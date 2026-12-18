@@ -27,24 +27,58 @@ proc pub:kurir {n c t} {
  foreach line $response {set code [dict get $line code] ; set descr [dict get $line description] ; set item "\n$descr \0034»»\003 $code" ; append result $item}
  foreach output [split $result "\n"] {putnow "privmsg $c :$output"}
 }
+proc tarif:lokasi {nama} {
+ # cari id lokasi, cache bareng web di folder cekresi
+ set cachefile "scripts/cache-lokasi.json"
+ set cache {}
+ if {[file exists $cachefile]} {
+  set f [open $cachefile r]; set raw [read $f]; close $f
+  catch {set cache [json::json2dict $raw]}
+ }
+ set kunci [string tolower $nama]
+ if {[dict exists $cache $kunci]} {return [dict get $cache $kunci]}
+ set q [http::formatQuery api_key $::apicekresi search $nama]
+ if {[catch {exec curl --connect-timeout 5 -m 30 -s -A $::useragent "https://api.binderbyte.com/v1/locations?$q" 2>/dev/null} data]} {return ""}
+ if {[catch {json::json2dict $data} resp]} {return ""}
+ if {![dict exists $resp data] || [llength [dict get $resp data]] == 0} {return ""}
+ set hasil [lindex [dict get $resp data] 0]
+ dict set cache $kunci $hasil
+ catch {
+  set f [open $cachefile w]
+  puts $f [json::dict2json $cache]
+  close $f
+ }
+ return $hasil
+}
+
 proc pub:cektarif {n c t} {
- set t [stripcodes bcruag $t]; set kurir [lindex $t 1]; set ori [lindex $t 2]; set desti [lindex $t 3]; set berat [lindex $t 4];
+ set t [stripcodes bcruag $t]; set kurir [string tolower [lindex $t 1]]; set ori [lindex $t 2]; set desti [lindex $t 3]; set berat [lindex $t 4];
  if {$desti == ""} {putnow "privmsg $c :.cekresi tarif <code.kurir> <kota.asal> <kota.tujuan> <berat/kg>"; return}
  if {$berat != ""} {
   if {![regexp {^[0-9]} $berat]} {putnow "privmsg $c :\0034ERROR:\003 format salah. Contoh: .cekresi tarif jne jakarta surabaya 5"; return}
   if {[regexp {[,]} $berat]} {putnow "privmsg $c :\0034ERROR:\003 format salah. Contoh: .cekresi tarif jne jakarta surabaya 5.5"; return}
  } else {set berat "1"}
- catch {exec curl --connect-timeout 5 -X GET https://api.binderbyte.com/v1/cost?api_key=$::apicekresi&courier=$kurir&origin=$ori&destination=$desti&weight=$berat} cektarifdata; set response [json::json2dict $cektarifdata]
- regexp -all -nocase {\{\"status\"} $cektarifdata "" status; if {![info exists status]} {putnow "privmsg $c :\0034ERROR:\003 tidak tersedia"; return}
- if {[dict get $response status] != "200"} {putnow "privmsg $c :\0034ERROR:\003 [dict get $response message]"; return 0}
- set data [dict get $response data summary];
- foreach datapaket {origin destination weight} {set $datapaket [dict get $data $datapaket]}
- set cost [dict get $response data costs];
- foreach line $cost {
-  if {[dict exists $line name]} {set name [dict get $line name]} else {set name [dict get $line courier]}; set service [dict get $line service]; set type [dict get $line type]; set harga [dict get $line price]; set estimasi [dict get $line estimated];
-  set item "\n$name \0034-\003 $service \0034-\003 $type \0034-\003 Rp [commify $harga] \0034-\003 $estimasi"; append result $item
+ set asal [tarif:lokasi $ori]
+ set tujuan [tarif:lokasi $desti]
+ if {$asal eq ""} {putnow "privmsg $c :\0034ERROR:\003 lokasi asal tidak ketemu"; return}
+ if {$tujuan eq ""} {putnow "privmsg $c :\0034ERROR:\003 lokasi tujuan tidak ketemu"; return}
+ set q [http::formatQuery api_key $::apicekresi courier $kurir origin [dict get $asal id] destination [dict get $tujuan id] weight $berat]
+ catch {exec curl --connect-timeout 5 -m 60 -s -A $::useragent "https://api.binderbyte.com/v1/cost?$q" 2>/dev/null} cektarifdata
+ if {[catch {json::json2dict $cektarifdata} response]} {putnow "privmsg $c :\0034ERROR:\003 tidak tersedia"; return}
+ if {![dict exists $response code] || [dict get $response code] != "200"} {
+  set pesan "tidak tersedia"
+  catch {set pesan [dict get $response message]}
+  putnow "privmsg $c :\0034ERROR:\003 $pesan"; return
  }
- putnow "privmsg $c :\00353\037CekTarif:\037\003 \0034[capitalize $origin]\003 \002\u21d2\002 \00359[capitalize $destination]\003 \0034-\003 \037Berat:\037 $weight"
- foreach output [split $result "\n"] {putnow "privmsg $c :$output"}
+ set result ""
+ foreach hasil [dict get $response data results] {
+  foreach line [dict get $hasil costs] {
+   set item "\n[dict get $line name] \0034-\003 [dict get $line service] \0034-\003 [dict get $line type] \0034-\003 Rp [commify [dict get $line price]] \0034-\003 [dict get $line estimated]"
+   append result $item
+  }
+ }
+ if {$result eq ""} {putnow "privmsg $c :\0034ERROR:\003 tidak ada layanan untuk rute itu"; return}
+ putnow "privmsg $c :\00353\037CekTarif:\037\003 \0034[dict get $asal label]\003 \002\u21d2\002 \00359[dict get $tujuan label]\003 \0034-\003 \037Berat:\037 $berat kg"
+ foreach output [split $result "\n"] {if {$output ne ""} {putnow "privmsg $c :$output"}}
 }
 putlog "+++ CekResi TCL Loaded..."
