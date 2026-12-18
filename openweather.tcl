@@ -16,9 +16,11 @@ proc pub:weather {n u h c t} {
  set pressure [dict get $main pressure]
  set windspeed [expr {double(round(10*[dict get $wind speed]))/10}]
  set cloudcover [dict get $clouds all]
- set dt [clock format $dt -format "%d-%b-%Y %H:%M %Z" -timezone :Asia/Jakarta]
- set sunrise [clock format [dict get $sys sunrise] -format "%H:%M:%S %Z" -timezone :Asia/Jakarta]
- set sunset [clock format [dict get $sys sunset] -format "%H:%M:%S %Z" -timezone :Asia/Jakarta]
+ set tzoff [dict get $response timezone]
+ set tzlabel [format "UTC%+d" [expr {$tzoff / 3600}]]
+ set dt "[clock format [expr {$dt + $tzoff}] -format "%d-%b-%Y %H:%M" -gmt 1] $tzlabel"
+ set sunrise "[clock format [expr {[dict get $sys sunrise] + $tzoff}] -format "%H:%M:%S" -gmt 1] $tzlabel"
+ set sunset "[clock format [expr {[dict get $sys sunset] + $tzoff}] -format "%H:%M:%S" -gmt 1] $tzlabel"
  putquick "PRIVMSG $c :\037Cuaca:\037 $name ($country) \0034-\003 $temp\°C ($feels\°C) \0034-\003 $cloud \0034-\003 \037Awan:\037 $cloudcover\% \0034-\003 \037Angin:\037 $windspeed\m\/s \0034-\003 \037Tekanan:\037 $pressure\hPa"
  putquick "PRIVMSG $c :\037Jarak Pandang:\037 $visibility\km \0034-\003 \037Kelembapan:\037 $humidity\% \0034-\003 \037Sunrise:\037 $sunrise \0034-\003 \037Sunset:\037 $sunset \0034-\003 \037Updated:\037 $dt"
 }
