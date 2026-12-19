@@ -21,39 +21,13 @@ proc pub:ytinfo {n u h c t} {
   if {[dict exists $statistics likeCount]} {set likeCount [commify [dict get $statistics likeCount]]} else {set likeCount "0"}
   if {[dict exists $statistics commentCount]} {set commentCount [commify [dict get $statistics commentCount]]} else {set commentCount "0"}
   set duration [dict get $contentDetails duration]
-  regsub -all {P} $duration "" duration
-  if {[regexp {^[0-9]*DT[0-9]*H} $duration]} {
-   regexp {(^[0-9]*DT)?([0-9]*H)} $duration x days hours
-   regsub -all {DT} $days "" days
-   regsub -all {H} $hours "" hours
-   set hours [expr ($days * 24) + $hours]
-   set nh "${hours}H"
-   regsub -all {^.*H} $duration "$nh" duration
-  } elseif {[regexp {^[0-9]*D} $duration]} {
-   regexp {^[0-9]*D} $duration days
-   regsub -all {D} $days "" days
-   set hours [expr $days * 24]
-   set nh "${hours}H"
-   regsub -all {^.*D} $duration "$nh" duration
-  }
-  regsub -all {T} $duration "" duration
-  if {[regexp {^[0-9].*H$} $duration]} {
-   set duration "${duration}00M00S"
-  } elseif {[regexp {^[0-9]*H[0-9]*S$} $duration]} {
-   regsub {H} $duration "H00M" duration
-  } elseif {[regexp {^[0-9]*M$} $duration]} {
-   regsub {M} $duration "M00S" duration
-  }
-  regsub -all {H|M} $duration ":" duration
-  regsub -all {S} $duration "" duration
-  if { [string index $duration 0] == "0" || $duration == "P0D" } {
-   set duration "live"
-  } elseif { [string index $duration end-1] == ":" } {
-   set sec [string index $duration end]
-   set trim [string range $duration 0 end-1]
-   set duration ${trim}0$sec
-  } elseif { [string index $duration end-2] != ":" } {
-   set duration "${duration}s"
+  regexp {P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?} $duration -> d h m s
+  foreach v {d h m s} {if {[set $v] eq ""} {set $v 0}}
+  set total [expr {$d*86400 + $h*3600 + $m*60 + $s}]
+  if {$total == 0} {set duration "live"} elseif {$total >= 3600} {
+   set duration [format "%d:%02d:%02d" [expr {$total/3600}] [expr {($total%3600)/60}] [expr {$total%60}]]
+  } else {
+   set duration [format "%d:%02d" [expr {$total/60}] [expr {$total%60}]]
   }
   set pubtime [clock scan $publishedAt -format {%Y-%m-%dT%H:%M:%S%z}]
   set publishedAt [clock format $pubtime -format {%d-%b-%Y %H:%M %Z} -timezone :Asia/Jakarta]
