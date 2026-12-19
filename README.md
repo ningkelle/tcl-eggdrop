@@ -37,6 +37,7 @@ yang pake API ningkelle.id, apikey gratisnya minta lewat https://ningkelle.id/co
 - `macvendor.tcl` — .mac vendor dari mac address
 - `openweather.tcl` — .wt cuaca dari OpenWeather
 - `serbaserbiserbu.tcl` — ini wajib, isinya antiflood sama kawan-kawannya
+- `tvmaze.tcl` — .tv info serial, .tvtoday jadwal hari ini
 - `tinyurl.tcl` — .tiny pendekin link
 - `waktu-adzan.tcl` — .adzan jadwal shalat
 - `wikipedia.tcl` — .wiki ringkasan wikipedia
