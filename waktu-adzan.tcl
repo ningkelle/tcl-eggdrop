@@ -1,27 +1,35 @@
+##### Waktu Adzan
+## .adzan <desa/kel/kec/kota> - Ex: .adzan kebon jeruk
+## Data dari API ningkelle.id (action=adzan), ganti apikey di bawah.
+## Minta apikey gratis: https://ningkelle.id/contact/
+## .chanset <#channel> +islam
+## butuh serbaserbiserbu.tcl (antiflood, formattedTXT, useragent)
+set apikey "nk_xxxxxxxx"
+setudef flag islam
 bind pub - .adzan pub:adzan
 proc pub:adzan {n u h c t} {
- set t [stripcodes bcruag $t]; if {$t == ""} {putnow "privmsg $c :.adzan <desa/kel/kec/kota> - Ex: .adzan kebon jeruk"; return}
- regsub -all {\s+} $t "%20" text; set time [unixtime]; set waktu [clock format $time -format "%d-%m-%Y"]
- set apikey "1234567890ABCDEFGHIJKLMNOPQRSTUVWQYZ"; # apikey : www.developer.accuweather.com
- catch {exec curl -X GET --connect-timeout 5 https://dataservice.accuweather.com/locations/v1/cities/search?apikey=$apikey&offset=1&language=id&q=$text} keydata; set keyjson [json::json2dict $keydata];
- if {[dict exists $keyjson Code]} {set code [dict get $keyjson Code]; set message [dict get $keyjson Message]; putnow "privmsg $c :\0034ERROR\:\003 $code \0034-\003 $message"; return}
- if {![dict exists [lindex $keyjson 0] Key]} {putnow "privmsg $c :\0034ERROR\:\003 Not Found"; return}
- foreach var {LocalizedName AdministrativeArea Country GeoPosition TimeZone} {set $var [dict get [lindex $keyjson 0] $var]};
- set State [dict get $AdministrativeArea LocalizedName]; set Country [dict get $Country ID];
- set lati [dict get $GeoPosition Latitude]; set longi [dict get $GeoPosition Longitude]; set waktuzona [dict get $TimeZone Name];
- if {[catch {set adzanpage [http::geturl https://api.aladhan.com/v1/timings/$waktu?latitude=$lati&longitude=$longi&method=20&tune=1,1,2,2,2,2,2,1,2 -timeout 30000]} error]} {putnow "privmsg $c :$error"; return}
- set adzandata [http::data $adzanpage]; set adzanjson [json::json2dict $adzandata]; http::cleanup $adzanpage
- if {[dict get $adzanjson code] != "200"} {set error [dict get $adzanjson data]; putnow "privmsg $c :\0034ERROR:\003 $error"; return}
- set data [dict get $adzanjson data]; foreach var {timings date meta} {set $var [dict get $data $var]}; foreach shalat {Fajr Dhuhr Asr Maghrib Isha Imsak} {set $shalat [dict get $timings $shalat]}
- set jam [dict get $date timestamp]; set zonawaktu [clock format $jam -format "%Z" -timezone :$waktuzona]; set utc [clock format $jam -format "%z" -timezone :$waktuzona]
- set tanggal [dict get $date hijri day]; set bulan [dict get $date hijri month en]; set tahun [dict get $date hijri year]
- putnow "privmsg $c :\00353\037Info Adzan:\037\003 $LocalizedName, $State, $Country \0034-\003 \037https://google.com/maps?q=$lati,$longi\037"
- putnow "privmsg $c :\037TimeZone\037 \0034»»\003 $waktuzona ($utc)"
- putnow "privmsg $c :\037Subuh\037 \0034»»\003 $Fajr $zonawaktu" 
- putnow "privmsg $c :\037Zhuhur\037 \0034»»\003 $Dhuhr $zonawaktu"
- putnow "privmsg $c :\037Ashar\037 \0034»»\003 $Asr $zonawaktu"
- putnow "privmsg $c :\037Magrib\037 \0034»»\003 $Maghrib $zonawaktu"
- putnow "privmsg $c :\037Isya\037 \0034»»\003 $Isha $zonawaktu"
- putnow "privmsg $c :\037Updated\037 \0034»»\003 $tanggal $bulan $tahun \($waktu\)"
+ if {![channel get $c islam]} {return}; if {[antiflood]} {putquick "notice $n :pelan pelan pak sopir!"; return}
+ set lokasi [string trim [string tolower [formattedTXT $t]]]
+ if {$lokasi eq ""} {set lokasi "jakarta"}
+ set q [http::formatQuery action adzan lokasi $lokasi]
+ catch {exec curl -A $::useragent -H "X-API-Key: $::apikey" --connect-timeout 5 -m 30 --retry 3 --retry-delay 2 -L -4 -s "https://ningkelle.id/tools/api.php?$q" 2>/dev/null} apidata
+ if {[catch {set apijson [json::json2dict $apidata]}]} {putquick "privmsg $c :\0034ERROR:\003 gagal baca API adzan"; return}
+ if {![dict exists $apijson status] || [dict get $apijson status] ne "success"} {
+  set errmsg "gagal ambil jadwal dari API"
+  if {[dict exists $apijson message] && [dict get $apijson message] ne ""} {set errmsg [dict get $apijson message]}
+  putquick "privmsg $c :\0034ERROR:\003 $errmsg"; return
+ }
+ set d [dict get $apijson data]
+ set LocalizedName [dict get $d lokasi]
+ if {[catch {dict get $d admin1} State]} {set State ""}
+ set Country [dict get $d country_code]
+ set zonawaktu [dict get $d timezone_abbr]
+ set utc [dict get $d utc_offset]; regsub -all {:} $utc "" utc
+ if {[catch {dict get $d timings} timings]} {return}
+ foreach shalat {Imsak Fajr Dhuhr Asr Maghrib Isha} {
+  if {[catch {dict get $timings $shalat} val]} {set val "-"}
+  set $shalat $val
+ }
+ putquick "privmsg $c :$LocalizedName, $State, $Country ($utc) \00304-\003 Imsak: \002$Imsak\002 \0034|\003 Subuh: \002$Fajr\002 \0034|\003 Dzuhur: \002$Dhuhr\002 \0034|\003 Ashar: \002$Asr\002 \0034|\003 Maghrib: \002$Maghrib\002 \0034|\003 Isya: \002$Isha\002 $zonawaktu"
 }
 putlog "+++ Waktu Adzan TCL Loaded..."
