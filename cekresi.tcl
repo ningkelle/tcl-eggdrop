@@ -1,7 +1,13 @@
+##### Cek Resi
+## .cekresi <code.kurir> <no.resi>
+## apikey BinderByte dari https://api.binderbyte.com, ganti di bawah.
+## .chanset <#channel> +cekresi
+## butuh serbaserbiserbu.tcl (antiflood, formattedTXT)
+set apicekresi "1234567890ABCDEFGHIJKLMNOPQRSTUVWQYZ"
+setudef flag cekresi
 bind pub - .cekresi pub:cekresi
-set apicekresi "1234567890ABCDEFGHIJKLMNOPQRSTUVWQYZ" ; # https://api.binderbyte.com
 proc pub:cekresi {n u h c t} {
- if {[antiflood]} {putquick "notice $n :pelan pelan pak sopir!"; return}
+ if {![channel get $c cekresi]} {return}; if {[antiflood]} {putquick "notice $n :pelan pelan pak sopir!"; return}
  set t [formattedTXT $t]; set kurir [string tolower [lindex $t 0]]; set noresi [lindex $t 1]
  if {$t == ""} {
   putquick "privmsg $c :.cekresi <code.kurir> <no.resi> \0034»\003 status pengiriman";
