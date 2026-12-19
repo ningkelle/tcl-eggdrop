@@ -45,6 +45,7 @@ yang pake API ningkelle.id, apikey gratisnya minta lewat https://ningkelle.id/co
 - `tinyurl.tcl` — .tiny pendekin link
 - `waktu-adzan.tcl` — .adzan jadwal shalat
 - `wikipedia.tcl` — .wiki ringkasan wikipedia
+- `ytinfo.tcl` — info video youtube otomatis dari link
 - `youtubesearch.tcl` — .yt cari video youtube
 - `zodiak.tcl` — .zodiak ramalan hari ini
 
