@@ -47,7 +47,7 @@ proc ipapi:whois {n c t} {
  foreach var {query country countryCode region regionName city zip isp org asname net_speed usage_type} {
   if {[dict exists $g $var]} {set $var [dict get $g $var]} else {set $var ""}
  }
- if {$country == ""} {pub:geoip $n $c $t; return}
+ if {$country == ""} {putquick "privmsg $c :$query \00304\u00bb\003 Invalid IP address"; return}
  if {$usage_type eq "(RSV) Reserved"} {putquick "PRIVMSG $c :$query \00304\u00bb\003 $isp"; return}
  set ns ""
  if {$net_speed ne ""} {set ns " \0034-\003 $net_speed"}
@@ -55,32 +55,5 @@ proc ipapi:whois {n c t} {
  if {$zip == ""} {putquick "PRIVMSG $c :$query \00304\u00bb\003 $isp ($org)$ns \0034-\003 $city \0034-\003 $regionName \0034-\003 $country"; return}
  if {$org == ""} {putquick "PRIVMSG $c :$query \00304\u00bb\003 $isp ($asname)$ns \0034-\003 $city \0034-\003 $regionName \0034-\003 $zip \0034-\003 $country"; return}
  putquick "PRIVMSG $c :$query \00304\u00bb\003 $isp ($org)$ns \0034-\003 $city \0034-\003 $regionName \0034-\003 $zip \0034-\003 $country"
-}
-proc pub:geoip {n c t} {
- set ip [lindex [formattedTXT $t] 0]
- putquick "privmsg $c :[geoip:whois $ip]"
- return 0
-}
-proc geoip:whois {ip} {
- catch {exec whois $ip} ipres
- foreach line [split $ipres "\n"] {
-  if {[string index $line 0]!="#" && [string index $line 0]!="%"} {
-   if {[string match -nocase *netname:* $line]} {regexp -nocase {netname:(.*)} $line x netname}
-   if {[string match -nocase *owner-c:* $line]} {regexp -nocase {owner-c:(.*)} $line x netname}
-   if {[string match -nocase *descr:* $line]} {regexp -nocase {descr:(.*)} $line x orgname}
-   if {[string match -nocase *orgname:* $line]} {regexp -nocase {orgname:(.*)} $line x orgname}
-   if {[string match -nocase *owner:* $line]} {regexp -nocase {owner:(.*)} $line x orgname}
-   if {[string match -nocase *inetnum:* $line]} {regexp -nocase {inetnum:(.*)} $line x range}
-   if {[string match -nocase *inet6num:* $line]} {regexp -nocase {inet6num:(.*)} $line x range}
-   if {[string match -nocase *netrange:* $line]} {regexp -nocase {netrange:(.*)} $line x range}
-   if {[string match -nocase *custname:* $line]} {regexp -nocase {custname:(.*)} $line x custname}
-   if {[string match -nocase *city:* $line]} {regexp -nocase {city:(.*)} $line x city}
-   if {[string match -nocase *stateprov:* $line]} {regexp -nocase {stateprov:(.*)} $line x stateprov}
-   if {[string match -nocase *postalcode:* $line]} {regexp -nocase {postalcode:(.*)} $line x postalcode}
-   if {[string match -nocase *country:* $line]} {regexp -nocase {country:(.*)} $line x country}
-  }
- }
- if {![info exists orgname]} {return "$ip \00304\u00bb\003 Invalid IP address"}
- return "$ip \00304\u00bb\003 [string trim $range] - [string trim $netname] \([string trim $orgname]\) - [string trim $country]"
 }
 putlog "+++ IP Info TCL Loaded..."
