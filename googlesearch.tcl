@@ -1,10 +1,12 @@
-# Google Custom Search
+##### Google Custom Search
 # .google <keyword> | .google image <keyword> | .img <keyword>
 # .chanset #channel +google
 # apikey: https://developers.google.com/custom-search/v1/overview
 # sEngine: https://programmablesearchengine.google.com/controlpanel/all
 # butuh serbaserbiserbu.tcl (antiflood, formattedTXT)
 
+set apikey "1234567890ABCDEFGHIJKLMNOPQRSTUVWQYZ"
+set sEngine "1234567890ABCDEFGHIJKLMNOPQRSTUVWQYZ"
 setudef flag google
 bind pub - .google pub:ggl
 bind pub - .img pub:gimg
@@ -12,11 +14,11 @@ bind pub - .img pub:gimg
 proc pub:ggl {n u h c t} {
  if {![channel get $c google]} {return}; if {[antiflood]} {putquick "notice $n :pelan pelan pak sopir!"; return}
  set t [formattedTXT $t]; if { $t == "" } {putquick "privmsg $c :Usage: .google <keyword> \| .google image <keyword>"; return}
- set gimg [lindex $t 0]; set apikey "1234567890ABCDEFGHIJKLMNOPQRSTUVWQYZ"; set sEngine "1234567890ABCDEFGHIJKLMNOPQRSTUVWQYZ"; set result "";
+ set gimg [lindex $t 0]; set result ""
  foreach start {1} {
   if {$gimg == "image" || $gimg == "gambar" || $gimg == "img"} {
-   set url "https://www.googleapis.com/customsearch/v1?key=$apikey&cx=$sEngine&searchType=image&lr=lang_id&[http::formatQuery q $t]&start=$start"
-  } else {set url "https://www.googleapis.com/customsearch/v1?key=$apikey&cx=$sEngine&lr=lang_id&[http::formatQuery q $t]&start=$start"}
+   set url "https://www.googleapis.com/customsearch/v1?key=$::apikey&cx=$::sEngine&searchType=image&lr=lang_id&[http::formatQuery q $t]&start=$start"
+  } else {set url "https://www.googleapis.com/customsearch/v1?key=$::apikey&cx=$::sEngine&lr=lang_id&[http::formatQuery q $t]&start=$start"}
   if {[catch {set gglpage [http::geturl $url -timeout 60000]} error]} {putquick "privmsg $c :\0034ERROR:\003 $error"; return}
   set ggldata [http::data $gglpage]; set response [json::json2dict $ggldata]; http::cleanup $gglpage
   if {[dict exists $response error code]} {if {$start > 1} {break}; putquick "privmsg $c :\0034ERROR:\003 [dict get $response error message]"; return}
@@ -34,7 +36,7 @@ proc pub:gimg {n u h c t} {
  set t [formattedTXT $t]; if { $t == "" } {putquick "privmsg $c :Usage: .img <keyword>"; return}
  set apikey "1234567890ABCDEFGHIJKLMNOPQRSTUVWQYZ"; set sEngine "1234567890ABCDEFGHIJKLMNOPQRSTUVWQYZ"; set result "";
  foreach start {1} {
-  set url "https://www.googleapis.com/customsearch/v1?key=$apikey&cx=$sEngine&searchType=image&[http::formatQuery q $t]&start=$start"
+  set url "https://www.googleapis.com/customsearch/v1?key=$::apikey&cx=$::sEngine&searchType=image&[http::formatQuery q $t]&start=$start"
   if {[catch {set gglpage [http::geturl $url -timeout 60000]} error]} {putquick "privmsg $c :\0034ERROR:\003 $error"; return}
   set ggldata [http::data $gglpage]; set response [json::json2dict $ggldata]; http::cleanup $gglpage
   if {[dict exists $response error code]} {if {$start > 1} {break}; putquick "privmsg $c :\0034ERROR:\003 [dict get $response error message]"; return}
