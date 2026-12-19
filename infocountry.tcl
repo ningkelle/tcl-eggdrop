@@ -1,15 +1,19 @@
+##### Info Country
+## .co <kode-negara>
+## Data dari API ningkelle.id (action=country), ganti apikey di bawah.
+## Minta apikey gratis: https://ningkelle.id/contact/
+set apikey "nk_xxxxxxxx"
+setudef flag country
 bind pub - .co pub:country
+bind pub - .country pub:country
 proc pub:country {n u h c t} {
- set t [lindex [stripcodes bcruag $t] 0]
- if {$t == ""} {putnow "privmsg $c :Usage: .co <kode-negara>" ; return}
- if {[catch {set countrypage [http::geturl https://restcountries.com/v3.1/alpha/$t?fields=status,name,capital,currencies -timeout 30000]} error]} {putnow "privmsg $c :$error" ; return}
- set response [::json::json2dict [http::data $countrypage]] ; set countrydata [http::data $countrypage] ; http::cleanup $countrypage ; putlog "$countrydata"
- if {[dict get $response status] == "404"} { putnow "privmsg $c :[string toupper $t] \0034»»\003 [dict get $response message]" ; return }
- if {[dict get $response status] == "400"} { putnow "privmsg $c :[string toupper $t] \0034»»\003 [dict get $response message]" ; return }
- foreach var {name currencies capital} {set $var [dict get $response $var]} ; regsub -all "\{" $capital "" capital ; regsub -all "\}" $capital "" capital
- foreach names {common official} {set $names [dict get $name $names]}
- regexp -all -nocase {"currencies":\{"(.*?)":} $countrydata "" currency
- set matauang [dict get $currencies $currency name]
- putnow "PRIVMSG $c :[string toupper $t] \0034»»\003 $common \($official\) \0034-\003 \037Ibukota:\037 $capital \0034-\003 \037Mata Uang:\037 $matauang \($currency\)"
+ if {![channel get $c country]} {return}; if {[antiflood]} {putquick "notice $n :pelan pelan pak sopir!"; return}
+ set t [lindex [formattedTXT $t] 0]; if {$t == ""} {putquick "privmsg $c :Usage: .co <kode-negara>"; return}
+ if {[catch {set countrypage [http::geturl https://ningkelle.id/tools/api.php?action=country&code=$t -headers [list X-API-Key $::apikey] -timeout 30000]} error]} {putquick "privmsg $c :\0034ERROR:\003 $error"; return}
+ set response [json::json2dict [http::data $countrypage]]; http::cleanup $countrypage
+ if {[dict get $response status] == "error"} {putquick "PRIVMSG $c :[string toupper $t] \00304\u00bb\003 [dict get $response message]"; return}
+ set data [dict get $response data]
+ foreach var {code common official capital currency_code currency_name} {set $var [dict get $data $var]}
+ putquick "PRIVMSG $c :$code \00304\u00bb\003 $common \($official\) \0034-\003 \037Ibukota:\037 [join $capital ", "] \0034-\003 \037Mata Uang:\037 $currency_name \($currency_code\)"
 }
 putlog "+++ Info Country TCL Loaded..."
