@@ -27,6 +27,7 @@ yang pake API ningkelle.id, apikey gratisnya minta lewat https://ningkelle.id/co
 - `autonews.tcl` — berita otomatis detik, totabuan, gsmarena
 - `cekresi.tcl` — .cekresi lacak paket, sekalian cek tarif
 - `chanlimit.tcl` — limit channel ngikutin jumlah member
+- `dnslist.tcl` — .dns sama .mx
 - `dwhois.tcl` — .dwhois info domain
 - `googlesearch.tcl` — .google sama .img
 - `infocountry.tcl` — .co info negara
