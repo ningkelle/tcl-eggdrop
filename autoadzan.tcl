@@ -4,14 +4,11 @@
 ## Minta apikey gratis: https://ningkelle.id/contact/
 set apikey "nk_xxxxxxxx"
 setudef flag autoadzan
-##### Auto Jadwal Adzan
 bind cron - "* * * * *" autoadzan
 
 proc autoadzan {args} {
  set lokasi "Jakarta"
  set time [unixtime]; set adztime [clock format $time -format "%H:%M"]; set jumat [clock format $time -format "%a"]
- # fast-fail max 10 detik, tanpa retry (cron tiap menit, miss sekali gpp)
- # jadwal via api.php (action=adzan, lokasi=jakarta; geocoding + PrayTimes.js di server)
  if {[catch {exec curl -A $::useragent -H "X-API-Key: $::apikey" -s --connect-timeout 3 --max-time 10 "https://ningkelle.id/tools/api.php?action=adzan&lokasi=jakarta" 2>/dev/null} adzandata] || [string trim $adzandata] eq ""} {return}
  if {[catch {json::json2dict $adzandata} adzanjson] || ![dict exists $adzanjson status]} {return}
  if {[dict get $adzanjson status] ne "success"} {return}
@@ -20,7 +17,6 @@ proc autoadzan {args} {
   if {[catch {dict get $data $shalat} val]} {set val ""}
   set $shalat $val
  }
- # hari penting Hijriah, kosong kalau bukan hari istimewa
  set hariTxt ""
  if {![catch {dict get $adzanjson data hijri} hijri]} {
   if {[catch {dict get $hijri event} hev]} {set hev ""}
