@@ -1,14 +1,20 @@
-set cmds ". ! ` -"
-foreach cmd $cmds {bind pub - ${cmd}aw pub:accuweather}
+##### AccuWeather
+## .aw <kel/kec/kota>
+## apikey dari https://developer.accuweather.com, ganti di bawah.
+## .chanset <#channel> +weather
+## butuh serbaserbiserbu.tcl (antiflood, formattedTXT, capitalize, useragent)
+set apikey "1234567890ABCDEFGHIJKLMNOPQRSTUVWQYZ"
+setudef flag weather
+bind pub - .aw pub:accuweather
 proc pub:accuweather {n u h c t} {
- if {[antiflood]} {putquick "notice $n :pelan pelan pak sopir!"; return}
+ if {![channel get $c weather]} {return}; if {[antiflood]} {putquick "notice $n :pelan pelan pak sopir!"; return}
  set t [formattedTXT $t]; if {$t == ""} {putquick "privmsg $c :.aw <kel/kec/kota>"; return}
- regsub -all {\s+} $t "%20" text; set apikey "1234567890ABCDEFGHIJKLMNOPQRSTUVWQYZ"; # apikey : https://developer.accuweather.com/ 
- catch {exec curl -X GET --connect-timeout 5 --max-time 60 --retry 5 --retry-delay 2 --retry-max-time 30 -s -A $::useragent https://dataservice.accuweather.com/locations/v1/cities/search?apikey=$apikey&offset=1&language=id&q=$text 2>/dev/null} keydata; set keyjson [json::json2dict $keydata];
+ regsub -all {\s+} $t "%20" text
+ catch {exec curl -X GET --connect-timeout 5 --max-time 60 --retry 5 --retry-delay 2 --retry-max-time 30 -s -A $::useragent https://dataservice.accuweather.com/locations/v1/cities/search?apikey=$::apikey&offset=1&language=id&q=$text 2>/dev/null} keydata; set keyjson [json::json2dict $keydata];
  if {[dict exists $keyjson Code]} {set code [dict get $keyjson Code]; set message [dict get $keyjson Message]; putquick "privmsg $c :\0034ERROR\:\003 $code \0034-\003 $message"; return}
  if {![dict exists [lindex $keyjson 0] Key]} {putquick "privmsg $c :\0034ERROR\:\003 Not Found"; return} else {set Key [dict get [lindex $keyjson 0] Key]};
- catch {exec curl -X GET --connect-timeout 5 --max-time 60 --retry 5 --retry-delay 2 --retry-max-time 30 -s -A $::useragent https://dataservice.accuweather.com/currentconditions/v1/$Key?apikey=$apikey&language=id&details=true 2>/dev/null} accuwtdata; set accuwtjson [json::json2dict $accuwtdata];
- catch {exec curl -X GET --connect-timeout 5 --max-time 60 --retry 5 --retry-delay 2 --retry-max-time 30 -s -A $::useragent https://dataservice.accuweather.com/forecasts/v1/daily/5day/$Key?apikey=$apikey&language=id&details=true&metric=true 2>/dev/null} forecastdata; set forecastjson [json::json2dict $forecastdata];
+ catch {exec curl -X GET --connect-timeout 5 --max-time 60 --retry 5 --retry-delay 2 --retry-max-time 30 -s -A $::useragent https://dataservice.accuweather.com/currentconditions/v1/$Key?apikey=$::apikey&language=id&details=true 2>/dev/null} accuwtdata; set accuwtjson [json::json2dict $accuwtdata];
+ catch {exec curl -X GET --connect-timeout 5 --max-time 60 --retry 5 --retry-delay 2 --retry-max-time 30 -s -A $::useragent https://dataservice.accuweather.com/forecasts/v1/daily/5day/$Key?apikey=$::apikey&language=id&details=true&metric=true 2>/dev/null} forecastdata; set forecastjson [json::json2dict $forecastdata];
  foreach key {LocalizedName AdministrativeArea Country GeoPosition TimeZone} {set $key [dict get [lindex $keyjson 0] $key]};
  foreach accu {EpochTime Temperature RealFeelTemperature WeatherText Visibility Wind Pressure PressureTendency CloudCover Ceiling RelativeHumidity DewPoint UVIndex UVIndexText Link} {set $accu [dict get [lindex $accuwtjson 0] $accu]};
  set State [dict get $AdministrativeArea LocalizedName]; set Country [dict get $Country ID];
