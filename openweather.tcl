@@ -1,13 +1,19 @@
+##### OpenWeather
+## .wt <kab/kota/kec>
+## apikey dari www.openweathermap.org, ganti di bawah.
+## .chanset <#channel> +weather
+## butuh serbaserbiserbu.tcl (antiflood, formattedTXT, capitalize)
+set apikey "1234567890ABCDEFGHIJKLMNOPQRSTUVWQYZ"
+setudef flag weather
 bind pub - .wt pub:weather
 proc pub:weather {n u h c t} {
- if {[antiflood]} {putquick "notice $n :pelan pelan pak sopir!"; return}
+ if {![channel get $c weather]} {return}; if {[antiflood]} {putquick "notice $n :pelan pelan pak sopir!"; return}
  set t [formattedTXT $t]; if { $t == "" } {putquick "privmsg $c :Usage: .wt </kab/kota/kec>"; return}
- set apikey "1234567890ABCDEFGHIJKLMNOPQRSTUVWQYZ"; # key : www.openweathermap.org
- if {[catch {set weatherurl [http::geturl https://api.openweathermap.org/data/2.5/weather?appid=$apikey&lang=id&units=metric&[http::formatQuery q $t] -timeout 3000]} error]} {putquick "privmsg $c :\0034ERROR:\003 $error"; return}
+ if {[catch {set weatherurl [http::geturl https://api.openweathermap.org/data/2.5/weather?appid=$::apikey&lang=id&units=metric&[http::formatQuery q $t] -timeout 3000]} error]} {putquick "privmsg $c :\0034ERROR:\003 $error"; return}
  set weatherdata [http::data $weatherurl]; set response [json::json2dict $weatherdata]; http::cleanup $weatherurl
  if {[dict get $response cod] != "200"} {putquick "privmsg $c :$t \0034»»\003 [dict get $response message]"; return}
- foreach var {name visibility sys main weather wind clouds dt} {set $var [dict get $response $var]}
- set visibility [expr $visibility /1000]
+ foreach var {name sys main weather wind clouds dt} {set $var [dict get $response $var]}
+ set visibility [expr {[dict exists $response visibility] ? [dict get $response visibility] / 1000 : 0}]
  set country [dict get $sys country]
  set temp [expr {round([dict get $main temp])}]
  set feels [expr {round([dict get $main feels_like])}]
