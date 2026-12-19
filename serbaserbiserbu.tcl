@@ -1,8 +1,6 @@
 # untuk menggunakan semua tcl disini, simpan file ini di dir scripts/
 # lalu tambahkan di config : source scripts/serbaserbiserbu.tcl
-# install package berikut:
-# apt install tcl tcl-dev tcl8.6 tcl8.6-dev tcl-tls libsqlite3-tcl tcllib sqlite3 tcllib-critcl -y
-# apt install libssl-dev libzzip-dev libreadline-dev libncurses-dev libperl-dev libicu-dev -y
+# butuh package tcllib, tcl-tls, libsqlite3-tcl
 ####################################
 package require Tcl
 package require http
@@ -39,11 +37,7 @@ proc newline {input} {
  }
  return $output
 }
-# fixemoji: perbaiki huruf astral (emoji, huruf tebal Unicode) yang di Tcl 8.6
-# kesimpen jadi surrogate pair dan tampil rusak di IRC.
-# [string totitle $str 1 0] itu no-op casing, tapi memicu workaround
-# unicodesup eggdrop 1.9.5+ untuk desurrogate jadi UTF-8 4-byte bener.
-# Dipakai: set title [fixemoji $title] sebelum putquick/puthelp.
+# fixemoji: benerin emoji/unicode yg tampil rusak di IRC
 proc fixemoji {str} {
  return [string totitle $str 1 0]
 }
