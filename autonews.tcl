@@ -1,14 +1,15 @@
 ##### Auto News
-setudef flag autonews
 ## .chanset <#channel> +autonews
+## apitoken tinyurl dari https://tinyurl.com/app/register, ganti di bawah.
+set apitoken "1234567890ABCDEFGHIJKLMNOPQRSTUVWQYZ"
+setudef flag autonews
 proc tinyurl {url} {
- set apitoken "1234567890ABCDEFGHIJKLMNOPQRSTUVWQYZ"; ## apikey : https://tinyurl.com/app/register
- set apiurl "https://api.tinyurl.com/create?api_token=$apitoken";
- set header "Content-Type: application/json"; set headers "accept: application/json"
- set body "\{\"url\": \"$url\",\"domain\": \"tinyurl.com\",\"description\"\: \"shortly\"\}"
- catch {exec curl --connect-timeout 5 -X POST $apiurl -H $headers -H $header -d $body 2>/dev/null} data;
- regexp {"code":(.*?),} $data x code; if {$code == 1} {regexp {"errors":\["(.*?)"\]} $data x error; return $error}
- set response [json::json2dict $data]; set tiny [dict get $response data tiny_url]; return $tiny
+ set apiurl "https://api.tinyurl.com/create?api_token=$::apitoken"
+ set body "\{\"url\": \"$url\",\"domain\": \"tinyurl.com\",\"description\": \"shortly\"\}"
+ catch {exec curl --connect-timeout 5 -X POST $apiurl -H "accept: application/json" -H "Content-Type: application/json" -d $body 2>/dev/null} data
+ if {[catch {set response [json::json2dict $data]}]} {return $url}
+ if {[dict exists $response code] && [dict get $response code] == 1} {return [lindex [dict get $response errors] 0]}
+ return [dict get $response data tiny_url]
 }
 ## detiknews
 bind cron - "* * * * *" detiknews
