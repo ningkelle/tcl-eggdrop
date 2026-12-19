@@ -38,6 +38,4 @@ proc newline {input} {
  return $output
 }
 # fixemoji: benerin emoji/unicode yg tampil rusak di IRC
-proc fixemoji {str} {
- return [string totitle $str 1 0]
-}
+proc fixemoji {str} {return [string totitle $str 1 0]}
