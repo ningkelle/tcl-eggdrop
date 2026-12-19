@@ -36,7 +36,9 @@ yang pake API ningkelle.id, apikey gratisnya minta lewat https://ningkelle.id/co
 - `kurs.tcl` — .kurs kurs mata uang
 - `liriklagu.tcl` — .lirik lirik lagu
 - `macvendor.tcl` — .mac vendor dari mac address
+- `hadis.tcl` — .hadis hadits per perawi
 - `openweather.tcl` — .wt cuaca dari OpenWeather
+- `quran.tcl` — .quran ayat, tafsir, cari, random
 - `serbaserbiserbu.tcl` — ini wajib, isinya antiflood sama kawan-kawannya
 - `tvmaze.tcl` — .tv info serial, .tvtoday jadwal hari ini
 - `sslcheck.tcl` — .ssl cek sertifikat SSL
