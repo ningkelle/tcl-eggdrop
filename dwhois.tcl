@@ -3,10 +3,12 @@
 ## Data dari API ningkelle.id (action=dwhois), ganti apikey di bawah.
 ## Minta apikey gratis: https://ningkelle.id/contact/
 set apikey "nk_xxxxxxxx"
-set cmds ". ! ` -"
-foreach cmd $cmds {bind pub - ${cmd}dwhois pub:dwhoisAPI}
+## .chanset <#channel> +dwhois
+## butuh serbaserbiserbu.tcl (antiflood, formattedTXT)
+setudef flag dwhois
+bind pub - .dwhois pub:dwhoisAPI
 proc pub:dwhoisAPI {n u h c t} {
- if {[antiflood]} {putquick "notice $n :pelan pelan pak sopir!"; return}
+ if {![channel get $c dwhois]} {return}; if {[antiflood]} {putquick "notice $n :pelan pelan pak sopir!"; return}
  set t [lindex [formattedTXT $t] 0]; if {$t == ""} {putquick "privmsg $c :Usage: .dwhois <domain>"; return}
  if {[catch {set dwhoisurl [http::geturl https://ningkelle.id/tools/api.php?action=dwhois&domain=$t -headers [list X-API-Key $::apikey] -timeout 30000]} error]} {putquick "privmsg $c :\0034ERROR:\003 $error"; return}
  set dwhoisdata [http::data $dwhoisurl]; set response [json::json2dict $dwhoisdata]; http::cleanup $dwhoisurl
