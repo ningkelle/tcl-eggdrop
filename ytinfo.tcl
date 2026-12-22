@@ -34,3 +34,4 @@ proc pub:ytinfo {n u h c t} {
  }
  if {[info exists title]} {putquick [fixemoji "privmsg $c :\037Title:\037 $title \0034-\003 \037Uploader:\037 $channelTitle \0034-\003 \037Published:\037 $publishedAt \0034-\003 \037Duration:\037 $duration \0034-\003 \037Views:\037 $viewCount \0034-\003 \037Likes:\037 $likeCount \0034-\003 \037Comments:\037 $commentCount"]}
 }
+putlog "+++ YouTube Info TCL Loaded..."
