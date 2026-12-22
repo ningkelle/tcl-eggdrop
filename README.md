@@ -51,4 +51,4 @@ yang pake API ningkelle.id, apikey gratisnya minta lewat https://ningkelle.id/co
 
 ## catatan
 
-scriptnya gw ketik manual di notepad, jadi polanya agak acak-acakan. itu emang pola gw.
+scriptnya gw ketik manual di notepad, jadi polanya agak acak-acakan.
