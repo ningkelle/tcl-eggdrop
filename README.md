@@ -1,6 +1,6 @@
 # TCL Eggdrop
 
-kumpulan script eggdrop yang gw pake di dalnet, kebanyakan buat channel #fyp sama #bola.
+kumpulan script eggdrop yang gw pake di dalnet, channel #fyp sama #bola.
 silakan ambil, pake, ubah sesuka lu. kalo rusak ya benerin sendiri wkwk
 
 ## cara pake
